@@ -18,10 +18,21 @@ private repo with its own CLAUDE.md.
     pursuit's logo, `?print=1` opens the print dialog once the logo is in. The committed PDF stays
     generic.
 - `netlify/functions/logo.js` — `GET /.netlify/functions/logo?t=<token>` serves a pursuit's logo
-  (PNG) from this site's `logos` blob store, or 404. The Hub writes the store (team-key protected,
-  through the Netlify API); nothing on this site can write it. Both pages show the logo when the
-  link's `p` has one. `package.json` pins `@netlify/blobs` for this function; `netlify.toml` sets
-  `publish = "."` and the functions folder.
+  (PNG) from this site's `logos` blob store, or 404. `POST` with header `X-Team-Key` and body
+  `{token, png}` saves one (PNG data URL, max 512 KB, signature checked; empty `png` deletes); the
+  Hub's logo function forwards uploads here. Both pages show the logo when the link's `p` has one.
+- `netlify/functions/record.js` — both pages POST their submission body here as well as to Netlify
+  Forms. It keeps this site's own copy in the `submissions` blob store, key
+  `<form>/<token>/<ISO time>`, value `{created_at, fields}`. It bypasses the spam filter on
+  purpose (genuine submissions get caught there). Netlify Forms stays the record of submissions.
+- `netlify/functions/lookup.js` — `GET ?token=` with header `X-Team-Key`: the newest submission per
+  form for that token, read from `submissions`. The Hub's status function forwards here. This is
+  why the Hub needs no Netlify API token. Submissions from before v2.7 / d1.3 were copied in once
+  (backfill, with `spam: true` on those from the spam folder).
+- `package.json` pins `@netlify/blobs` for these functions; `netlify.toml` sets `publish = "."` and
+  the functions folder.
+- Environment variable (Netlify site settings, never in code): `TEAM_KEY`, the same value as on
+  the Hub site. Without it `lookup` and logo uploads return 401.
 - `_redirects` — stops this file, `tools/`, `.gitignore`, `netlify.toml`, `netlify/` and the
   package files being served (the site publishes the repo root). Keep it.
 - Never commit test output (screenshots etc.). Two test screenshots slipped into v2.2 and were
@@ -47,7 +58,8 @@ private repo with its own CLAUDE.md.
 - `data-assessment` (`/data/`): `bot-field`, `token`, `owner`, `overallData`, `dataDomainLevels`,
   `dataAnswers`, `startedAt`, `durationSec`, `dataAppVersion`.
 
-The hidden form and the JavaScript submission payload must list the same field names.
+The hidden form and the JavaScript submission payload must list the same field names. The same
+payload goes to `record` (see above), so a field change reaches the Hub's lookup automatically.
 
 ## Couplings
 
@@ -81,7 +93,11 @@ The hidden form and the JavaScript submission payload must list the same field n
 3. `aip-assessment` and `data-assessment` are still registered with the fields above, and their
    submission counts have not dropped.
 4. `https://aip-readiness.netlify.app/CLAUDE.md` returns 404.
+5. `/.netlify/functions/lookup?token=test` without `X-Team-Key` returns 401, and `GET`
+   `/.netlify/functions/record` returns 405.
 
 ## Known issues
 
-- None open. ("Pound of spend" was removed with question bank v2.0.)
+- `record` is a public endpoint, like Netlify Forms itself: anyone can store a submission for a
+  token. Each is capped at 32 KB and must name one of the two forms and a well-formed token.
+  shortcut: no rate limit; add one if junk shows up in the `submissions` store.

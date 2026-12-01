@@ -130,7 +130,7 @@ body{font-family:var(--ifs-font);background:#fff;color:#232323;min-height:100vh}
     <p class="methodology">Methodology. This screen extends the AIP readiness assessment into the data domain, anchored to ISO 55013 guidance on the management of data assets in support of ISO 55001. It is an indicative self-assessment based on self-reported behaviours, not a data audit, and results should be read as a starting point for discussion.</p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.2</div>
+      <div id="ver">d1.3</div>
     </div>
   </div>
 </section>
@@ -138,7 +138,7 @@ body{font-family:var(--ifs-font);background:#fff;color:#232323;min-height:100vh}
 <script>
 'use strict';
 let CAPTURE_DISABLED = false;
-const DAPP_VERSION = 'd1.2';
+const DAPP_VERSION = 'd1.3';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
@@ -360,13 +360,15 @@ function submitResults(scores, overall) {
   if (state.submitted || CAPTURE_DISABLED) return;
   state.submitted = true;
   const body = submissionPayload(scores, overall).toString();
-  const send = () => fetch('/', {
+  const post = url => () => fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body
   });
-  send().then(r => { if (!r.ok) throw new Error('status ' + r.status); })
-    .catch(() => { setTimeout(() => { send().catch(() => {}); }, 5000); });
+  /* Netlify Forms keeps the record; the record function keeps the copy the Hub looks up */
+  [post('/'), post('/.netlify/functions/record')].forEach(send =>
+    send().then(r => { if (!r.ok) throw new Error('status ' + r.status); })
+      .catch(() => { setTimeout(() => { send().catch(() => {}); }, 5000); }));
 }
 </script>
 </body>
