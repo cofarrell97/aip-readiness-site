@@ -14,7 +14,8 @@ exports.handler = async (event) => {
   if (!/^[a-z0-9.\-]{3,60}$/.test(token)) return reply(400, { error: 'bad token' });
   try {
     connectLambda(event);
-    const store = getStore({ name: 'submissions', consistency: 'strong' }); // a just-finished submission shows at once
+    // shortcut: default (eventual) consistency, a new submission can take ~60s to show; strong reads need uncachedEdgeURL, which connectLambda does not set
+    const store = getStore('submissions');
     const out = {};
     for (const form of ['aip-assessment', 'data-assessment']) {
       const { blobs } = await store.list({ prefix: form + '/' + token + '/' });
