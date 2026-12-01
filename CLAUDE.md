@@ -96,7 +96,22 @@ payload goes to `record` (see above), so a field change reaches the Hub's lookup
 5. `/.netlify/functions/lookup?token=test` without `X-Team-Key` returns 401, and `GET`
    `/.netlify/functions/record` returns 405.
 
+## Look and behaviour (v2.8 / d1.4 polish)
+
+- Colours and fonts go through the `:root` tokens on each page (`--ifs-*` from the IFS Brand Book
+  v6.1, plus `--ink`, `--ink-2`, `--paper` and friends). No colour literals in rules below `:root`.
+  `--ink-2` (#4a4a4a) is the muted text colour: `--ifs-grey-2` fails contrast as text on white.
+- Body text is 16px; every control has a visible `:focus-visible` ring; reduced motion is honoured.
+- Progress is kept in `sessionStorage` (`aipProgress:<token>`, `dataProgress:<token>`) so a refresh
+  or an accidental Back resumes where the respondent was. Tab only, never `localStorage`, so
+  details don't linger on a shared computer; cleared on submit and ignored if the version changed.
+- Each page's CSS opens with a Hallmark check stamp (a design lint's record); keep it at the top.
+
 ## Known issues
+
+- The brand face, Euclid Circular A, is named but never loaded (it is a licensed font and no files
+  are in the repo), so visitors see Century Gothic, or a generic sans without Office. Self-host the
+  licensed WOFF2 files with `@font-face` if IFS brand supplies them.
 
 - `record` is a public endpoint, like Netlify Forms itself: anyone can store a submission for a
   token. Each is capped at 32 KB and must name one of the two forms and a well-formed token.
