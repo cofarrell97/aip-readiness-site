@@ -255,7 +255,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
     <div class="methodology" id="methodology"></div>
     <div class="results-footer">
       <div>IFS Copperleaf readiness assessment</div>
-      <div id="ver">v2.8</div>
+      <div id="ver">v2.9</div>
     </div>
   </div>
 </section>
@@ -263,7 +263,9 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 <script>
 'use strict';
 let CAPTURE_DISABLED=false;
-const APP_VERSION='v2.8';
+/* Netlify deploy previews (host has "--") never post to the production form; their record function keeps a separate store */
+const PREVIEW = location.hostname.includes('--');
+const APP_VERSION='v2.9';
 
 /* =========================================================
    Sector definitions
@@ -850,7 +852,7 @@ function submitResults(scores, overall) {
     body: body
   });
   /* Netlify Forms keeps the record; the record function keeps the copy the Hub looks up */
-  [post('/'), post('/.netlify/functions/record')].forEach(send =>
+  (PREVIEW ? [post('/.netlify/functions/record')] : [post('/'), post('/.netlify/functions/record')]).forEach(send =>
     send().then(r => { if (!r.ok) throw new Error('status ' + r.status); })
       .catch(() => { setTimeout(() => { send().catch(() => {}); }, 5000); }));
 }

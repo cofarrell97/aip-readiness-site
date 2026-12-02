@@ -147,7 +147,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
     <p class="methodology">Methodology. This screen extends the AIP readiness assessment into the data domain, anchored to ISO 55013 guidance on the management of data assets in support of ISO 55001. It is an indicative self-assessment based on self-reported behaviours, not a data audit, and results should be read as a starting point for discussion.</p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.4</div>
+      <div id="ver">d1.5</div>
     </div>
   </div>
 </section>
@@ -155,7 +155,9 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 <script>
 'use strict';
 let CAPTURE_DISABLED = false;
-const DAPP_VERSION = 'd1.4';
+/* Netlify deploy previews (host has "--") never post to the production form; their record function keeps a separate store */
+const PREVIEW = location.hostname.includes('--');
+const DAPP_VERSION = 'd1.5';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
@@ -415,7 +417,7 @@ function submitResults(scores, overall) {
     body: body
   });
   /* Netlify Forms keeps the record; the record function keeps the copy the Hub looks up */
-  [post('/'), post('/.netlify/functions/record')].forEach(send =>
+  (PREVIEW ? [post('/.netlify/functions/record')] : [post('/'), post('/.netlify/functions/record')]).forEach(send =>
     send().then(r => { if (!r.ok) throw new Error('status ' + r.status); })
       .catch(() => { setTimeout(() => { send().catch(() => {}); }, 5000); }));
 }

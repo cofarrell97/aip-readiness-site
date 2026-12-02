@@ -6,6 +6,9 @@
         Hub's logo function forwards uploads here. */
 const { connectLambda, getStore } = require('@netlify/blobs');
 
+/* a Netlify deploy preview (host has "--") keeps its own store, so review traffic never touches production data */
+const storeFor = (event, name) => getStore(String((event.headers || {}).host || '').includes('--') ? name + '-preview' : name);
+
 const MAX_BYTES = 512 * 1024;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -22,7 +25,7 @@ async function save(event) {
   if (!/^[a-z0-9.\-]{3,60}$/.test(token)) return reply(400, { error: 'bad token' });
   try {
     connectLambda(event);
-    const store = getStore('logos');
+    const store = storeFor(event, 'logos');
     if (!body.png) {
       await store.delete(token);
       return reply(200, { deleted: true });
@@ -45,7 +48,7 @@ exports.handler = async (event) => {
   if (!/^[a-z0-9.\-]{3,60}$/.test(t)) return { statusCode: 404, headers: { 'Cache-Control': 'no-store' }, body: '' };
   try {
     connectLambda(event);
-    const data = await getStore('logos').get(t, { type: 'arrayBuffer' });
+    const data = await storeFor(event, 'logos').get(t, { type: 'arrayBuffer' });
     if (!data) return { statusCode: 404, headers: { 'Cache-Control': 'public, max-age=60' }, body: '' };
     return {
       statusCode: 200,

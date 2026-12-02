@@ -6,6 +6,9 @@
    Key: <form>/<token>/<ISO time>, value: { created_at, fields }. */
 const { connectLambda, getStore } = require('@netlify/blobs');
 
+/* a Netlify deploy preview (host has "--") keeps its own store, so review traffic never touches production data */
+const storeFor = (event, name) => getStore(String((event.headers || {}).host || '').includes('--') ? name + '-preview' : name);
+
 const FORMS = ['aip-assessment', 'data-assessment'];
 
 exports.handler = async (event) => {
@@ -22,7 +25,7 @@ exports.handler = async (event) => {
   const created_at = new Date().toISOString();
   try {
     connectLambda(event);
-    await getStore('submissions').setJSON(form + '/' + token + '/' + created_at, { created_at, fields });
+    await storeFor(event, 'submissions').setJSON(form + '/' + token + '/' + created_at, { created_at, fields });
     return reply(204);
   } catch (e) {
     return reply(500);

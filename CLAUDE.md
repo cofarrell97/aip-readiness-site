@@ -33,6 +33,10 @@ private repo with its own CLAUDE.md.
   the functions folder.
 - Environment variable (Netlify site settings, never in code): `TEAM_KEY`, the same value as on
   the Hub site. Without it `lookup` and logo uploads return 401.
+- **Deploy previews** (any host containing `--`, e.g. `deploy-preview-N--aip-readiness.netlify.app`)
+  never touch production data: the pages skip the Netlify Forms post (`PREVIEW`), and `record`,
+  `lookup` and `logo` use `submissions-preview` and `logos-preview` instead of the live stores, so a
+  reviewer can run the whole flow end to end. Keep this guard whenever these files change.
 - `_redirects` — stops this file, `tools/`, `.gitignore`, `netlify.toml`, `netlify/` and the
   package files being served (the site publishes the repo root). Keep it.
 - Never commit test output (screenshots etc.). Two test screenshots slipped into v2.2 and were
