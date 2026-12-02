@@ -47,8 +47,14 @@ private repo with its own CLAUDE.md.
   `stacked` below 520px), `priorityBars` (V4, points of 100 on a fixed 0 to 25 scale),
   `valuesTable` (the text alternative), `legend`, `cardParts`. Colours come from the page tokens
   through `.vz` classes it injects; no literals in the drawing code. It draws peer marks only when
-  `benchmarks.json` has `meta.viz_contract` equal to its `VERSION`; bump both together when the
-  file shape changes. If `viz.js` or `benchmarks.json` fails to load, results still render with
+  `benchmarks.json` has `meta.viz_contract` equal to its `CONTRACT` (1.0); bump both together when
+  the file shape changes (`VERSION`, now 1.1, is the file's own version and the Hub's cache key).
+  **Areas with no peer score** (since v2.12 / d1.8): no mark and no per-row text. The chart's
+  footnote says once where peer means appear (the data page: peers rated data readiness as a
+  whole), the card has no "no peer score" caption, and the peer votes show as "Where peers would
+  invest next": thin HTML bars, "N of 100", and the basis "Average share of 100 points, N peer
+  submissions". Never reintroduce "No peer data yet" on rows: repeated, it reads as a thin
+  benchmark. `levelRows` also draws V6 spread pips from a row's `dist`; only the Hub passes it. If `viz.js` or `benchmarks.json` fails to load, results still render with
   the text levels and pathways, and no peer claim is made. The radar is retired.
 - **PDF** ("Save as PDF" is the browser's print): page 1 is the summary (print-only header with
   client, assessment and version, completed and printed dates; the overall strip; the area

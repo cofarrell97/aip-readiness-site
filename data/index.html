@@ -177,7 +177,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
       <h2>Readiness by data domain</h2>
       <div id="areaViz"></div>
       <div id="areaLegend"></div>
-      <p class="vz-foot" id="areaFoot" hidden>Peers answered a different questionnaire, mapped to these areas.</p>
+      <p class="vz-foot" id="areaFoot" hidden>Peers rated their data readiness as a whole, shown above, rather than domain by domain.</p>
       <details class="vz-tablewrap"><summary>Show values as a table</summary><div id="areaTable"></div></details>
     </figure>
     <div class="domain-list">
@@ -192,7 +192,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
     <p class="methodology" id="peerNote" hidden></p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.7</div>
+      <div id="ver">d1.8</div>
     </div>
   </div>
 </section>
@@ -224,8 +224,8 @@ function renderViz(you, rows, title, areaTitle) {
   }
   document.getElementById('areaViz').innerHTML = VZ.levelRows({ rows, bench: !!b, title: areaTitle }) + VZ.levelRows({ rows, mode: 'stacked', width: 340, bench: !!b, title: areaTitle });
   const anyPeer = rows.some(x => x.peer != null);   // legend and footnote claim only what this chart shows
-  document.getElementById('areaLegend').innerHTML = VZ.legend({ peers: anyPeer, none: !!b });
-  document.getElementById('areaFoot').hidden = !anyPeer;
+  document.getElementById('areaLegend').innerHTML = VZ.legend({ peers: anyPeer });
+  document.getElementById('areaFoot').hidden = !ob;
   document.getElementById('areaTable').innerHTML = VZ.valuesTable(rows, !!b);
   document.getElementById('areaChart').hidden = false;
   if (b) {
@@ -244,7 +244,7 @@ function cardViz(card, row, avg) {
   const viz = document.createElement('div'); viz.className = 'dc-viz'; viz.innerHTML = parts.strip; after.after(viz); after = viz;
   if (parts.caption) { const c = document.createElement('p'); c.className = 'dc-peer'; c.textContent = parts.caption; after.after(c); }
   if (parts.prio) {
-    const h = document.createElement('p'); h.className = 'dc-sub'; h.textContent = 'What peers want next';
+    const h = document.createElement('p'); h.className = 'dc-sub'; h.textContent = 'Where peers would invest next';
     const p = document.createElement('div'); p.className = 'dc-prio'; p.innerHTML = parts.prio;
     card.append(h, p);
   }
@@ -261,7 +261,7 @@ function printMeta(assessment, org, completed) {
 }
 
 
-const DAPP_VERSION = 'd1.7';
+const DAPP_VERSION = 'd1.8';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
