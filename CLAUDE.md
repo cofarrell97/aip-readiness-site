@@ -40,6 +40,17 @@ private repo with its own CLAUDE.md.
   medium or high mappings; nothing with an organization name. The source is named to clients
   neutrally ("IFS Copperleaf peer survey, 2026"). The overall AIP figure is a self-placement and
   always carries its caveat. `_headers` lets the Hub (another site) read this one file.
+- `narrative.json` — **the results narrative** (since v2.14), the owner's copy file used as is and keyed by ID
+  (`LVLVAL.N`, `DOM.<key>.value`, `have[]` levels 1 to 5, `risk[]` levels 1 to 4, `cl`, `SUSTAIN_RISK`,
+  `LABELS`, `COPY.aip.results.intro`). Edit the wording there; the AIP results page and the Hub both read it.
+  The headline gets "What this level gives you", and each card reads: value under the name, strip, in place
+  at level N, the risk of staying here (at level 5, the risk at the leading edge), what leading organizations
+  do next (the existing `pathN` or `SUSTAIN`, word for word), then the peer line and votes. One product block
+  (`SHOW_PRODUCT_BLOCK`) lists the three lowest areas by unrounded mean, ties in domain order, with their
+  `cl` sentence: the only product mention in the results body, a deliberate change from earlier versions,
+  requested by the owner. Any missing key drops its line; if the file fails to load the page falls back to
+  the old "Moving to level N+1" cards. No question, scoring or form field changed. `_headers` lets the Hub
+  read it. The data assessment has no narrative yet.
 - `viz.js` — **the results charts** (since v2.11 / d1.7), shared with the Hub, which loads it from
   this site so both draw identically. Pure functions returning SVG: `overallStrip` (V1, you vs
   peer overall on the 1 to 5 scale; a self-placed peer figure is a dashed diamond with a bracket

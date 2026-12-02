@@ -1,3 +1,6 @@
 # The Hub (another site) reads the public peer figures; they hold nothing private.
 /benchmarks.json
   Access-Control-Allow-Origin: *
+
+/narrative.json
+  Access-Control-Allow-Origin: *
