@@ -11,6 +11,7 @@
  * fixed: 26a, 26b, 27, 34, 40, 48, 10a, F3, F21, F23 · kept by project rule: 19 (exact page titles), 54 (IFS Copperleaf brand line), 2a and 38iii (brand gradient on Midnight Purple)
  * built: the project · redesign: polish · v2.0.0 */
 :root{
+  --dur-short:220ms;--dur-long:420ms;--ease-out:cubic-bezier(.2,.8,.2,1);
   --ifs-midnight:#170430;--ifs-dark-purple:#360065;--ifs-lilac:#CD92FF;--ifs-purple:#8427E2;
   --ifs-blue:#72C9F8;--ifs-green:#33FF94;--ifs-fuchsia:#E00072;--ifs-grey-2:#919BA5;
   --ifs-grey-3:#C8D2D7;--ifs-grey-4:#E1EBEB;
@@ -44,7 +45,10 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 .option{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--ifs-grey-3);border-radius:10px;padding:15px 18px;margin-bottom:11px;font-family:var(--ifs-font);font-size:16px;line-height:1.55;color:var(--ink-3);cursor:pointer;transition:border-color .15s,background-color .15s,transform .1s}
 .option:hover{border-color:var(--ifs-purple)}
 .option.selected{border-color:var(--ifs-purple);background:var(--tint)}
-.btn-back{background:none;border:none;color:var(--ink-2);text-decoration:underline;cursor:pointer;font-family:var(--ifs-font);font-size:15px;padding:10px 4px}
+.btn-back{background:none;border:none;color:var(--ink-2);text-decoration:underline;cursor:pointer;font-family:var(--ifs-font);font-size:15px;padding:10px 14px;margin-left:-14px;min-height:44px}
+/* staged focus: results arrive headline first, then the chart, then the domains, once on arrival */
+@media(prefers-reduced-motion:no-preference){.staged>*{animation:stage-in var(--dur-long) var(--ease-out) both;animation-delay:calc(var(--i,0) * 90ms)}}
+@keyframes stage-in{from{opacity:0;transform:translateY(8px)}}
 .results-shell{max-width:820px;margin:0 auto;padding:44px 22px 60px}
 .results-hero h1{font-size:clamp(30px,4vw,40px);color:var(--ifs-dark-purple);text-wrap:balance}
 .level-name{font-weight:600;color:var(--ifs-purple);font-size:18px;margin:4px 0 12px}
@@ -84,6 +88,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 ::selection{background:var(--ifs-lilac);color:var(--ifs-midnight)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{
+ .staged>*{animation:none!important}
  @page{margin:14mm 14mm 18mm;@bottom-left{content:var(--pdf-foot);font-family:var(--ifs-font);font-size:8.5px;color:var(--ink-2)}@bottom-right{content:counter(page) " of " counter(pages);font-family:var(--ifs-font);font-size:8.5px;color:var(--ink-2)}}
  .print-head{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;border-bottom:2px solid var(--ifs-purple);padding-bottom:6px;margin-bottom:10px;font-size:10px;color:var(--ink-2)}
  .print-head span:first-child{font-size:13px;font-weight:600;color:var(--ifs-dark-purple)}
@@ -192,7 +197,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
     <p class="methodology" id="peerNote" hidden></p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.8</div>
+      <div id="ver">d1.9</div>
     </div>
   </div>
 </section>
@@ -261,7 +266,7 @@ function printMeta(assessment, org, completed) {
 }
 
 
-const DAPP_VERSION = 'd1.8';
+const DAPP_VERSION = 'd1.9';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
@@ -399,6 +404,12 @@ function restoreProgress() {
   } catch (e) { return false; }
 }
 
+/* staged focus: each block of the results gets its turn, in reading order; four steps, under 0.8s in all */
+function stageIn(el) {
+  [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 4)));
+  el.classList.remove('staged'); void el.offsetWidth; el.classList.add('staged');
+}
+
 /* move focus to the new screen's heading so screen readers announce it */
 function focusHeading(h) {
   if (!h) return;
@@ -456,6 +467,7 @@ function advance() {
   } else {
     buildResults();
     showScreen('screen-results');
+    stageIn(document.querySelector('#screen-results .results-shell'));
   }
 }
 

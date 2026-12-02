@@ -138,6 +138,10 @@ payload goes to `record` (see above), so a field change reaches the Hub's lookup
   or an accidental Back resumes where the respondent was. Tab only, never `localStorage`, so
   details don't linger on a shared computer; cleared on submit and ignored if the version changed.
 - Each page's CSS opens with a Hallmark check stamp (a design lint's record); keep it at the top.
+- Motion (v2.13 / d1.9), one job each: the results arrive in four staged steps (headline, chart,
+  pathway, call to action; `stageIn()`, 90ms apart, under 0.8s, once, screen only); Back is a 44px
+  target and Next fills the row on phones. Tokens `--dur-short`, `--dur-long`, `--ease-out`.
+  Reduced motion switches all of it off. Most screens should stay still: add motion only with a job.
 
 ## Known issues
 
