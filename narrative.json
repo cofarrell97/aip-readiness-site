@@ -1,0 +1,205 @@
+{
+  "_meta": {
+    "file": "results-narrative-copy.json",
+    "for": "AIP readiness results page, PDF and Hub",
+    "language": "US spelling, sentence case, no em dashes",
+    "status": "draft for review",
+    "note": "Original IFS wording. Keys are the existing fixed domain keys. have[] is indexed level 1 to 5; risk[] is indexed level 1 to 4 (level 5 uses SUSTAIN_RISK). Existing path1 to path4 and SUSTAIN texts are unchanged and are not repeated here."
+  },
+  "LVLVAL": {
+    "1": {
+      "name": "Experienced judgement",
+      "text": "Decisions rest on people who know the assets and the business well."
+    },
+    "2": {
+      "name": "Shared awareness",
+      "text": "The need for a common approach is recognized, and the first templates and criteria are in use."
+    },
+    "3": {
+      "name": "Consistency",
+      "text": "A documented process means similar investments are assessed in a similar way."
+    },
+    "4": {
+      "name": "Confidence",
+      "text": "Decisions are repeatable, measured and supported by systems, so the plan holds up under challenge."
+    },
+    "5": {
+      "name": "Demonstrable value",
+      "text": "Trade-offs are quantified and visible at executive level, and spend can be traced to outcomes."
+    }
+  },
+  "SUSTAIN_RISK": "At the leading edge the risk is drift: models, weightings and assumptions fall out of date unless they are checked against what was delivered and achieved.",
+  "LABELS": {
+    "value_overall": "What this level gives you",
+    "have": "In place at level {N}",
+    "risk": "The risk of staying here",
+    "risk_l5": "The risk at the leading edge",
+    "next": "What leading organizations do next (level {N+1})",
+    "next_l5": "Sustaining level 5",
+    "cl_heading": "How IFS Copperleaf helps organizations make these moves",
+    "cl_intro": "IFS Copperleaf is the asset investment planning platform that infrastructure organizations use to move up this scale. For your three priority areas:"
+  },
+  "COPY.aip.results.intro": "Each area below shows what is already in place at your current level, the risk of staying there, and what leading organizations do next. Treat this as an improvement pathway rather than a scorecard.",
+  "DOM": {
+    "strategy_value": {
+      "value": {
+        "name": "Strategic alignment",
+        "text": "Capital goes to the investments that contribute most to corporate goals, on one agreed measure of value."
+      },
+      "have": [
+        "Each project is justified on its own merits, so the reasoning behind individual investments is already written down.",
+        "Business cases refer to strategy, and scoring templates are in use in parts of the organization.",
+        "A documented value framework, endorsed by senior management, is applied to major investments.",
+        "Value measures are owned by the executive and scored consistently, and they change which investments proceed.",
+        "All benefits, costs and risks sit on one value scale, and any spend can be traced to a corporate outcome."
+      ],
+      "risk": [
+        "Funding follows the strongest sponsor, and nobody can show that the plan serves corporate goals.",
+        "Teams score the same investment differently, so comparisons across departments do not hold.",
+        "Benefits such as safety and customer service are scored but not quantified, so they stay under-weighted against cost.",
+        "Valuations go unchallenged, so the framework can fall out of step with strategy and regulator expectations."
+      ],
+      "cl": "A value framework that scores every investment's contribution to corporate objectives on one common scale, so unlike investments can be compared directly."
+    },
+    "risk_quant": {
+      "value": {
+        "name": "Risk-informed timing",
+        "text": "The organization knows what it costs to wait, so it can intervene at the right time."
+      },
+      "have": [
+        "Engineers know where the risks are, even where that knowledge is not yet written into investment cases.",
+        "Risk is stated in investment cases using matrices, and engineers judge the impact of deferral.",
+        "Probability and consequence of failure are quantified per asset class, and the cost of deferral can be worked out on request.",
+        "Risk is quantified consistently and projected over time, and deferral cost is a standard output for every investment.",
+        "Risk is monetized in one currency across asset classes, and intervention timing is calculated across the portfolio."
+      ],
+      "risk": [
+        "Investments are deferred without knowing what the delay costs, and risk builds up unseen until an asset fails.",
+        "Risk scores vary from team to team, so a high score can say more about who did the scoring than about the exposure.",
+        "Risk cannot be compared across asset classes, and deferral is priced only when someone asks.",
+        "Without a common currency, risk reduction in one asset class cannot be traded against cost or performance in another."
+      ],
+      "cl": "Risk expressed as probability times consequence in monetary terms and projected over time, so the cost of deferring any investment is visible."
+    },
+    "inv_governance": {
+      "value": {
+        "name": "Decision quality",
+        "text": "Every investment is tested against real alternatives, through a process that gives the same answer twice."
+      },
+      "have": [
+        "A plan is produced every budget cycle, and the preferred option for each investment is documented.",
+        "A team builds the plan on standard templates, and business cases name the alternatives.",
+        "A documented process with a named owner is in place, and alternatives are evaluated for major investments.",
+        "An enterprise planning function runs scenario and sensitivity analysis as routine, and do-nothing is always evaluated.",
+        "Alternatives compete on full value, risk and timing profiles, and any result can be reproduced on demand."
+      ],
+      "risk": [
+        "Better options are never considered, and the plan depends on whoever is available at budget time.",
+        "Alternatives are named but not tested, so the preferred option wins by default.",
+        "Rigor stops at major investments, so the long tail of smaller spend goes untested and scenarios are run only by exception.",
+        "People still choose between alternatives case by case, and uncertainty is not yet built into the numbers."
+      ],
+      "cl": "Alternatives and a do-nothing option modeled side by side for each investment, with scenario analysis that can be re-run and reproduced."
+    },
+    "portfolio_mgmt": {
+      "value": {
+        "name": "A plan that holds",
+        "text": "The most valuable set of investments the organization can fund and deliver, rebalanced quickly when conditions change."
+      },
+      "have": [
+        "Projects are ranked and a plan is agreed through negotiation between business units.",
+        "A single ranked list exists, and delivery constraints are discussed when a plan looks ambitious.",
+        "Investments are prioritized against defined criteria, and key constraints are checked before the plan is approved.",
+        "Investments are ranked by value, constraints are inputs to the analysis, and changes are re-analyzed within days.",
+        "The whole portfolio is optimized against budget, resource and risk constraints together, and re-optimized on demand."
+      ],
+      "risk": [
+        "The plan reflects negotiation more than value, and constraints only appear once delivery is under way.",
+        "A single measure hides the trade-offs, and a budget cut takes months to absorb.",
+        "Ranking project by project leaves value on the table, and the approved plan may not be deliverable.",
+        "Ranking first and checking constraints afterwards can miss a better combination of investments, and the plan does not yet learn from what was delivered."
+      ],
+      "cl": "Portfolio optimization against budget, resource and timing constraints, with scenarios that show the effect of a change before it is committed."
+    },
+    "budget_funding": {
+      "value": {
+        "name": "A needs-based budget",
+        "text": "Funding requests reflect what the asset base requires, not last year's number."
+      },
+      "have": [
+        "The organization works within a clear budget set at corporate level.",
+        "Business units have a say in the budget, starting from last year's figure.",
+        "The budget is built from the projects engineers propose.",
+        "Investment need is raised from several drivers, such as incidents, asset condition and asset age.",
+        "The budget is derived from an optimized plan that covers sustainment and growth."
+      ],
+      "risk": [
+        "The budget bears no relation to what the assets need, and the business cannot explain a shortfall.",
+        "Last year's number carries forward whether or not the asset base has changed, so under-funding or over-funding goes unnoticed.",
+        "The budget reflects what was proposed, not what is needed, so needs nobody has raised stay invisible.",
+        "The request cannot be shown to be the most efficient way to meet the need, which weakens it under challenge."
+      ],
+      "cl": "A funding request built bottom-up from asset need and an optimized plan, so the budget can be explained line by line."
+    },
+    "plan_defence": {
+      "value": {
+        "name": "Defensibility",
+        "text": "Any decision can be explained to the board or regulator, with its evidence, when asked."
+      },
+      "have": [
+        "The people who made each decision can usually explain it.",
+        "The reasoning behind a decision can be reconstructed, given time and the right people.",
+        "Business cases and the approval trail are documented and retrievable.",
+        "The decision, the alternatives considered and the evidence are recorded together and can be walked through in a day.",
+        "Every decision is transparent, auditable and traceable to value and strategy on demand."
+      ],
+      "risk": [
+        "When people move on the rationale goes with them, and a challenge from the board or regulator cannot be answered.",
+        "Every challenge becomes a project of its own, and the answer depends on memory.",
+        "The record shows what was approved, but not why it was chosen over the alternatives.",
+        "Decisions can be defended one at a time, but showing how the whole plan follows from strategy still takes effort."
+      ],
+      "cl": "Each decision recorded with its alternatives, assumptions and evidence, and retrievable on demand."
+    },
+    "asset_risk": {
+      "value": {
+        "name": "Asset insight",
+        "text": "Probability and consequence of failure are known well enough to drive investment need."
+      },
+      "have": [
+        "Experienced staff know which assets are most likely to fail and what happens when they do.",
+        "Expert estimates of probability and consequence of failure are recorded.",
+        "Probability and consequence come from condition and failure history for major asset classes, using a documented method.",
+        "Statistical models built from condition, age and observed failures are refreshed as new data arrives.",
+        "Continuously calibrated models cover the asset base, with consequence values agreed across safety, environmental, customer and financial dimensions."
+      ],
+      "risk": [
+        "Investment need rests on opinion, and that knowledge leaves with the people who hold it.",
+        "Estimates are recorded inconsistently, so they cannot be compared or defended.",
+        "Models cover only the major asset classes and go out of date between updates.",
+        "Models can drift away from observed failures unless they are recalibrated, and consequence values may not be agreed across the business."
+      ],
+      "cl": "Asset risk models driven by condition, age and failure data, which feed investment need directly into the plan."
+    },
+    "asset_strategy": {
+      "value": {
+        "name": "Long-term stewardship",
+        "text": "Today's spending and long-term sustainment are balanced in one plan."
+      },
+      "have": [
+        "Urgent operational needs are met as they arise.",
+        "A share of the budget is reserved for long-term sustainment.",
+        "Short- and long-term demands are collected in one place and compared.",
+        "Short- and long-term demands are scored against the same criteria.",
+        "Short-, mid- and long-term demands sit in one source of truth, and the plan is built from corporate objectives."
+      ],
+      "risk": [
+        "Sustainment keeps being deferred, the backlog grows, and failures set the plan.",
+        "A fixed percentage is arbitrary, so nobody knows whether long-term spend is too little or too much.",
+        "A qualitative comparison lets urgent work win by default.",
+        "Priorities are set one cycle at a time, so the long-term effect of today's choices is not visible."
+      ],
+      "cl": "Lifecycle strategies per asset class that find the economic time to intervene, with short- and long-term needs held in one plan."
+    }
+  }
+}

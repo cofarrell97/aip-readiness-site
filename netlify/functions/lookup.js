@@ -5,6 +5,9 @@
    newest submission with that token. */
 const { connectLambda, getStore } = require('@netlify/blobs');
 
+/* a Netlify deploy preview (host has "--") keeps its own store, so review traffic never touches production data */
+const storeFor = (event, name) => getStore(String((event.headers || {}).host || '').includes('--') ? name + '-preview' : name);
+
 exports.handler = async (event) => {
   const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
@@ -15,7 +18,7 @@ exports.handler = async (event) => {
   try {
     connectLambda(event);
     // shortcut: default (eventual) consistency, a new submission can take ~60s to show; strong reads need uncachedEdgeURL, which connectLambda does not set
-    const store = getStore('submissions');
+    const store = storeFor(event, 'submissions');
     const out = {};
     for (const form of ['aip-assessment', 'data-assessment']) {
       const { blobs } = await store.list({ prefix: form + '/' + token + '/' });

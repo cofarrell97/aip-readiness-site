@@ -1,0 +1,125 @@
+{
+  "generated": "2026-12-02",
+  "meta": {
+    "viz_contract": "1.0"
+  },
+  "source": {
+    "label": "IFS Copperleaf peer survey, 2026",
+    "note": "Mapped to these areas from a different questionnaire, and shown only where at least 8 organizations answered a closely matching question."
+  },
+  "areas": {
+    "aip.strategy_value": {
+      "mean": 2.9,
+      "level": 3,
+      "n": 12,
+      "confidence": "high",
+      "dist": [
+        2,
+        1,
+        5,
+        4,
+        0
+      ]
+    },
+    "aip.risk_quant": {
+      "mean": 3.2,
+      "level": 3,
+      "n": 12,
+      "confidence": "medium",
+      "dist": [
+        0,
+        2,
+        6,
+        4,
+        0
+      ]
+    },
+    "aip.portfolio_mgmt": {
+      "mean": 2.9,
+      "level": 3,
+      "n": 12,
+      "confidence": "high",
+      "dist": [
+        0,
+        4,
+        5,
+        3,
+        0
+      ]
+    },
+    "aip._overall": {
+      "mean": 3.6,
+      "level": 4,
+      "n": 18,
+      "confidence": "medium",
+      "caveat": "Their area-by-area scores average about 3.0, so read this as an upper bound.",
+      "self_placed": true,
+      "areas_mean": 3
+    },
+    "data._overall": {
+      "mean": 2.7,
+      "level": 3,
+      "n": 12,
+      "confidence": "medium",
+      "dist": [
+        1,
+        4,
+        5,
+        2,
+        0
+      ]
+    }
+  },
+  "priorities": {
+    "aip.inv_governance": [
+      {
+        "label": "Shovel-ready readiness gates",
+        "points": 8.9,
+        "n": 14
+      }
+    ],
+    "aip.portfolio_mgmt": [
+      {
+        "label": "Plan-vs-actual feedback and re-optimization",
+        "points": 21.1,
+        "n": 14
+      },
+      {
+        "label": "Deliverability constraints in the optimizer",
+        "points": 12.9,
+        "n": 14
+      }
+    ],
+    "aip.budget_funding": [
+      {
+        "label": "One plan for engineering and finance",
+        "points": 12.1,
+        "n": 14
+      },
+      {
+        "label": "Need-first, asset-out planning",
+        "points": 7.5,
+        "n": 14
+      }
+    ],
+    "aip.plan_defence": [
+      {
+        "label": "Rate case and regulatory narrative",
+        "points": 14.3,
+        "n": 14
+      },
+      {
+        "label": "Override and decision record",
+        "points": 6.4,
+        "n": 14
+      }
+    ],
+    "data.cost": [
+      {
+        "label": "Plan-vs-actual feedback and re-optimization",
+        "points": 21.1,
+        "n": 14
+      }
+    ]
+  }
+}

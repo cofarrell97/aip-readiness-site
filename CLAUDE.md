@@ -33,6 +33,49 @@ private repo with its own CLAUDE.md.
   the functions folder.
 - Environment variable (Netlify site settings, never in code): `TEAM_KEY`, the same value as on
   the Hub site. Without it `lookup` and logo uploads return 401.
+- `benchmarks.json` — the **public** peer figures shown on both results pages and in the Hub
+  (since v2.10 / d1.6). Generated, never hand-edited: the source data and the converter live in
+  the private Hub repo (`benchmarks/`, run `node build-public.js <path to this file>`). It holds
+  only figures that pass the display rules (n ≥ 8, confidence high or medium) and priorities from
+  medium or high mappings; nothing with an organization name. The source is named to clients
+  neutrally ("IFS Copperleaf peer survey, 2026"). The overall AIP figure is a self-placement and
+  always carries its caveat. `_headers` lets the Hub (another site) read this one file.
+- `narrative.json` — **the results narrative** (since v2.14), the owner's copy file used as is and keyed by ID
+  (`LVLVAL.N`, `DOM.<key>.value`, `have[]` levels 1 to 5, `risk[]` levels 1 to 4, `cl`, `SUSTAIN_RISK`,
+  `LABELS`, `COPY.aip.results.intro`). Edit the wording there; the AIP results page and the Hub both read it.
+  The headline gets "What this level gives you", and each card reads: value under the name, strip, in place
+  at level N, the risk of staying here (at level 5, the risk at the leading edge), what leading organizations
+  do next (the existing `pathN` or `SUSTAIN`, word for word), then the peer line and votes. One product block
+  (`SHOW_PRODUCT_BLOCK`) lists the three lowest areas by unrounded mean, ties in domain order, with their
+  `cl` sentence: the only product mention in the results body, a deliberate change from earlier versions,
+  requested by the owner. Any missing key drops its line; if the file fails to load the page falls back to
+  the old "Moving to level N+1" cards. No question, scoring or form field changed. `_headers` lets the Hub
+  read it. The data assessment has no narrative yet.
+- `viz.js` — **the results charts** (since v2.11 / d1.7), shared with the Hub, which loads it from
+  this site so both draw identically. Pure functions returning SVG: `overallStrip` (V1, you vs
+  peer overall on the 1 to 5 scale; a self-placed peer figure is a dashed diamond with a bracket
+  back to `areas_mean`), `levelRows` (V2/V5 dot plot per area, `compact` for the card strip,
+  `stacked` below 520px), `priorityBars` (V4, average share of 100 points, drawn on the full 0 to 100 scale so a bar matches its "N of 100" label),
+  `valuesTable` (the text alternative), `legend`, `cardParts`. Colours come from the page tokens
+  through `.vz` classes it injects; no literals in the drawing code. It draws peer marks only when
+  `benchmarks.json` has `meta.viz_contract` equal to its `CONTRACT` (1.0); bump both together when
+  the file shape changes (`VERSION`, now 1.2, is the file's own version and the Hub's cache key).
+  **Areas with no peer score** (since v2.12 / d1.8): no mark and no per-row text. The chart's
+  footnote says once where peer means appear (the data page: peers rated data readiness as a
+  whole), the card has no "no peer score" caption, and the peer votes show as "Where peers would
+  invest next": thin HTML bars, "N of 100", and the basis "Average share of 100 points, N peer
+  submissions". Never reintroduce "No peer data yet" on rows: repeated, it reads as a thin
+  benchmark. `levelRows` also draws V6 spread pips from a row's `dist`; only the Hub passes it. If `viz.js` or `benchmarks.json` fails to load, results still render with
+  the text levels and pathways, and no peer claim is made. The radar is retired.
+- **PDF** ("Save as PDF" is the browser's print): page 1 is the summary (print-only header with
+  client, assessment and version, completed and printed dates; the overall strip; the area
+  chart), then the area cards two per row, then methodology. The running footer and "N of M" page
+  numbers live in `@page` margin boxes (`--pdf-foot` is set by `printMeta()`), so they never
+  overlap content. Checked on Letter and A4 by printing with headless Edge.
+- **Deploy previews** (any host containing `--`, e.g. `deploy-preview-N--aip-readiness.netlify.app`)
+  never touch production data: the pages skip the Netlify Forms post (`PREVIEW`), and `record`,
+  `lookup` and `logo` use `submissions-preview` and `logos-preview` instead of the live stores, so a
+  reviewer can run the whole flow end to end. Keep this guard whenever these files change.
 - `_redirects` — stops this file, `tools/`, `.gitignore`, `netlify.toml`, `netlify/` and the
   package files being served (the site publishes the repo root). Keep it.
 - Never commit test output (screenshots etc.). Two test screenshots slipped into v2.2 and were
@@ -106,6 +149,10 @@ payload goes to `record` (see above), so a field change reaches the Hub's lookup
   or an accidental Back resumes where the respondent was. Tab only, never `localStorage`, so
   details don't linger on a shared computer; cleared on submit and ignored if the version changed.
 - Each page's CSS opens with a Hallmark check stamp (a design lint's record); keep it at the top.
+- Motion (v2.13 / d1.9), one job each: the results arrive in four staged steps (headline, chart,
+  pathway, call to action; `stageIn()`, 90ms apart, under 0.8s, once, screen only); Back is a 44px
+  target and Next fills the row on phones. Tokens `--dur-short`, `--dur-long`, `--ease-out`.
+  Reduced motion switches all of it off. Most screens should stay still: add motion only with a job.
 
 ## Known issues
 
