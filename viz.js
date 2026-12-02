@@ -1,4 +1,4 @@
-/* viz.js 1.1 · readiness results charts, shared by the client pages and the IFS Copperleaf Hub.
+/* viz.js 1.2 · readiness results charts, shared by the client pages and the IFS Copperleaf Hub.
    Pure functions that return SVG or HTML strings; no dependencies, no build step. Spec: "Readiness
    benchmark visuals" (2026-12-02). Colours come from the page's CSS tokens (--ifs-*, --ink*, --paper)
    through the .vz classes injected below, never from literals in the drawing code.
@@ -10,7 +10,7 @@
    the benchmark file did not load, so every peer column and peer claim is left out. */
 (function () {
   'use strict';
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const CONTRACT = '1.0';   // the benchmarks.json shape this file reads (meta.viz_contract); dist and hub_context are optional
   const LEVELS = ['Ad hoc', 'Emerging', 'Defined', 'Integrated', 'Optimized'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -134,13 +134,12 @@
         const y = 26 + i * rh;
         s += `<text class="t-lab" x="2" y="${y + 14}">${esc(r.label)}</text>`;
         s += scaleRow(sx, y + 36, 20, r.you, peerOf(r), { dot: 6, r: 8 });
-        const pt = peerOf(r) != null ? `. Peers ${f1(r.peer)}, n=${r.n}` : '';
-        s += `<text class="t-val" x="2" y="${y + 66}">L${lvl(r.you)} (${f1(r.you)})<tspan class="t-peer" font-weight="400">${esc(pt)}</tspan></text>`;
+        s += `<text class="t-val" x="2" y="${y + 66}">L${lvl(r.you)} (${f1(r.you)})</text>`;
       });
       return s + '</svg>';
     }
     const compact = mode === 'compact', pipRoom = !compact && bench && rows.some(r => r.dist) ? 12 : 0;
-    const W = width, Lw = compact ? 0 : 210, R = compact ? 0 : (bench ? 170 : 74), rh = (compact ? 30 : 42) + pipRoom, top = compact ? 4 : 44, H = top + rows.length * rh + 4;
+    const W = width, Lw = compact ? 0 : 210, R = compact ? 0 : 74, rh = (compact ? 30 : 42) + pipRoom, top = compact ? 4 : 44, H = top + rows.length * rh + 4;
     const sx = scaleX(Lw + 8, W - R - 8);
     let s = open(W, H, compact ? 'vz-compact' : 'vz-full');
     if (!compact) s += header(sx, 14, true);
@@ -155,9 +154,8 @@
       }
       s += scaleRow(sx, y, compact ? 20 : 26, r.you, peerOf(r), { pips: pipRoom ? r.dist : null });
       if (!compact) {
-        const x = W - R + 6, p = peerOf(r) != null;
-        s += `<text class="t-val" x="${x}" y="${p ? y - 3 : y + 4}">L${lvl(r.you)} (${f1(r.you)})</text>`;
-        if (p) s += `<text class="t-peer" x="${x}" y="${y + 13}">Peers ${f1(r.peer)}, n=${r.n}</text>`;
+        // the peer mean is the diamond; its figure and n are in the card caption and the values table, not repeated here
+        s += `<text class="t-val" x="${W - R + 6}" y="${y + 4}">L${lvl(r.you)} (${f1(r.you)})</text>`;
       }
     });
     return s + '</svg>';
@@ -186,7 +184,7 @@
   function legend({ peers = true, weak = false, pips = false } = {}) {
     const sw = inner => `<svg class="vz" viewBox="0 0 26 22" aria-hidden="true">${inner}</svg>`;
     return `<div class="vz-legend"><span>${sw('<circle class="you" cx="13" cy="11" r="6.5"/>')}You (your mean)</span>` +
-      (peers ? `<span>${sw(diamond(13, 11, 8, 'peer'))}Peers (mean, n shown)</span>` : '') +
+      (peers ? `<span>${sw(diamond(13, 11, 8, 'peer'))}Peers (mean)</span>` : '') +
       (peers && weak ? `<span>${sw(diamond(13, 11, 8, 'peer-weak'))}Peer estimate, upper bound</span>` : '') +
       (pips ? `<span>${sw('<circle class="pip" cx="8" cy="11" r="2.2"/><circle class="pip" cx="14" cy="11" r="2.2"/><circle class="pip" cx="20" cy="11" r="2.2"/>')}One peer organization each</span>` : '') +
       `<span>${sw('<rect class="band-you" x="1" y="3" width="24" height="16" rx="8"/>')}Your rounded level</span></div>`;

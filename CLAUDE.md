@@ -59,7 +59,7 @@ private repo with its own CLAUDE.md.
   `valuesTable` (the text alternative), `legend`, `cardParts`. Colours come from the page tokens
   through `.vz` classes it injects; no literals in the drawing code. It draws peer marks only when
   `benchmarks.json` has `meta.viz_contract` equal to its `CONTRACT` (1.0); bump both together when
-  the file shape changes (`VERSION`, now 1.1, is the file's own version and the Hub's cache key).
+  the file shape changes (`VERSION`, now 1.2, is the file's own version and the Hub's cache key).
   **Areas with no peer score** (since v2.12 / d1.8): no mark and no per-row text. The chart's
   footnote says once where peer means appear (the data page: peers rated data readiness as a
   whole), the card has no "no peer score" caption, and the peer votes show as "Where peers would
