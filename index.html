@@ -134,7 +134,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
  .vz-foot,.vz-legend{font-size:9px}
  .peer{font-size:11px;line-height:1.45;margin-top:6px}
  .domain-list{break-before:page;margin-top:0}
- #domainCards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+ #domainCards{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start}
  #domainCards .domain-card{margin:0}
  .dc-peer{font-size:11px;line-height:1.45;margin-top:4px}
  .dc-sub{font-size:10px;margin:8px 0 3px}
@@ -852,13 +852,14 @@ function buildResults() {
     const next = s.level >= 5 ? SUSTAIN : s.domain.path[s.level - 1];
     const headWord = s.level >= 5 ? 'Sustaining level 5' : 'Moving to level ' + (s.level + 1);
     card.innerHTML =
-      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + ' · ' + (Math.round(s.avg * 10) / 10).toFixed(1) + '</div></div>' +
+      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + ' (' + (Math.round(s.avg * 10) / 10).toFixed(1) + ')</div></div>' +
       '<p><b>' + headWord + ':</b> <span class="dc-next"></span></p>';
     card.querySelector('h3').textContent = s.domain.name;
     card.querySelector('.dc-next').textContent = next;
     cardViz(card, { key: s.domain.key, label: s.domain.name, you: s.avg, peer: (benchOk() && benchOk().areas['aip.' + s.domain.key] || {}).mean ?? null, n: (benchOk() && benchOk().areas['aip.' + s.domain.key] || {}).n }, s.avg);
     cards.appendChild(card);
   });
+  cards.querySelectorAll('.vz-prio-basis').forEach((e, i) => { if (i) e.remove(); });   // the basis once, on the first card with votes
 
   document.getElementById('methodology').textContent =
     'Methodology. This assessment blends the Institute of Asset Management / GFMAM asset management maturity scale with ISO 55000 principles and value-based investment planning concepts; level 3 corresponds to ISO 55001 conformance. Sector framing draws on ' + sector.method + '. It is an indicative readiness screen based on self-reported behaviors, not an accredited ISO 55001 gap assessment, and results should be read as a starting point for discussion rather than a formal audit finding.';

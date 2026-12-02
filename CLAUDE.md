@@ -44,7 +44,7 @@ private repo with its own CLAUDE.md.
   this site so both draw identically. Pure functions returning SVG: `overallStrip` (V1, you vs
   peer overall on the 1 to 5 scale; a self-placed peer figure is a dashed diamond with a bracket
   back to `areas_mean`), `levelRows` (V2/V5 dot plot per area, `compact` for the card strip,
-  `stacked` below 520px), `priorityBars` (V4, points of 100 on a fixed 0 to 25 scale),
+  `stacked` below 520px), `priorityBars` (V4, average share of 100 points, drawn on the full 0 to 100 scale so a bar matches its "N of 100" label),
   `valuesTable` (the text alternative), `legend`, `cardParts`. Colours come from the page tokens
   through `.vz` classes it injects; no literals in the drawing code. It draws peer marks only when
   `benchmarks.json` has `meta.viz_contract` equal to its `CONTRACT` (1.0); bump both together when

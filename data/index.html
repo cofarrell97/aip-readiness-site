@@ -97,7 +97,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
  .vz-foot,.vz-legend{font-size:9px}
  .peer{font-size:11px;line-height:1.45;margin-top:6px}
  .domain-list{break-before:page;margin-top:0}
- #domainCards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+ #domainCards{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start}
  #domainCards .domain-card{margin:0}
  .dc-peer{font-size:11px;line-height:1.45;margin-top:4px}
  .dc-sub{font-size:10px;margin:8px 0 3px}
@@ -490,11 +490,12 @@ function buildResults() {
     const card = document.createElement('div');
     card.className = 'domain-card';
     card.innerHTML =
-      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + ' · ' + (Math.round(s.avg * 10) / 10).toFixed(1) + '</div></div>';
+      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + ' (' + (Math.round(s.avg * 10) / 10).toFixed(1) + ')</div></div>';
     card.querySelector('h3').textContent = s.domain.name;
     cardViz(card, { key: s.domain.key, label: s.domain.name, you: s.avg, peer: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).mean ?? null, n: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).n }, s.avg);
     cards.appendChild(card);
   });
+  cards.querySelectorAll('.vz-prio-basis').forEach((e, i) => { if (i) e.remove(); });   // the basis once, on the first card with votes
   submitResults(scores, overall);
 }
 

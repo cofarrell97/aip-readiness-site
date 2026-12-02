@@ -54,7 +54,7 @@
 .vz-table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
 .vz-table th,.vz-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ifs-grey-4);vertical-align:top}
 .vz-table th{font-weight:600;color:var(--ink-2)}
-@media print{.vz-full,.vz-names{display:block!important}.vz-stacked,.vz-num{display:none!important}.vz-tablewrap{display:none!important}.vz-legend{font-size:9px;gap:3px 12px;margin-top:6px}.vz-legend svg{width:16px;height:14px}.vz-prio{font-size:10px}.vz-prio-row{margin-top:4px;gap:1px 8px}.vz-prio-track{height:4px}.vz-prio .vz-prio-basis{font-size:9px;margin-top:4px}}`;
+@media print{.vz-full,.vz-names{display:block!important}.vz-stacked,.vz-num{display:none!important}.vz-tablewrap{display:none!important}.vz-legend{font-size:9px;gap:3px 12px;margin-top:6px}.vz-legend svg{width:16px;height:14px}.vz-prio{font-size:10px}.vz-prio-row{margin-top:4px;gap:3px 8px}.vz-prio-track{height:4px}.vz-prio .vz-prio-basis{font-size:9px;margin-top:4px}}`;
   if (typeof document !== 'undefined' && !document.getElementById('vz-style')) {
     const st = document.createElement('style'); st.id = 'vz-style'; st.textContent = CSS; document.head.appendChild(st);
   }
@@ -134,13 +134,13 @@
         const y = 26 + i * rh;
         s += `<text class="t-lab" x="2" y="${y + 14}">${esc(r.label)}</text>`;
         s += scaleRow(sx, y + 36, 20, r.you, peerOf(r), { dot: 6, r: 8 });
-        const pt = peerOf(r) != null ? ` · Peers ${f1(r.peer)}, n=${r.n}` : '';
-        s += `<text class="t-val" x="2" y="${y + 66}">${f1(r.you)} · L${lvl(r.you)}<tspan class="t-peer" font-weight="400">${esc(pt)}</tspan></text>`;
+        const pt = peerOf(r) != null ? `. Peers ${f1(r.peer)}, n=${r.n}` : '';
+        s += `<text class="t-val" x="2" y="${y + 66}">L${lvl(r.you)} (${f1(r.you)})<tspan class="t-peer" font-weight="400">${esc(pt)}</tspan></text>`;
       });
       return s + '</svg>';
     }
     const compact = mode === 'compact', pipRoom = !compact && bench && rows.some(r => r.dist) ? 12 : 0;
-    const W = width, Lw = compact ? 0 : 210, R = compact ? 0 : (anyPeer ? 170 : 74), rh = (compact ? 30 : 42) + pipRoom, top = compact ? 4 : 44, H = top + rows.length * rh + 4;
+    const W = width, Lw = compact ? 0 : 210, R = compact ? 0 : (bench ? 170 : 74), rh = (compact ? 30 : 42) + pipRoom, top = compact ? 4 : 44, H = top + rows.length * rh + 4;
     const sx = scaleX(Lw + 8, W - R - 8);
     let s = open(W, H, compact ? 'vz-compact' : 'vz-full');
     if (!compact) s += header(sx, 14, true);
@@ -156,17 +156,18 @@
       s += scaleRow(sx, y, compact ? 20 : 26, r.you, peerOf(r), { pips: pipRoom ? r.dist : null });
       if (!compact) {
         const x = W - R + 6, p = peerOf(r) != null;
-        s += `<text class="t-val" x="${x}" y="${p ? y - 3 : y + 4}">${f1(r.you)} · L${lvl(r.you)}</text>`;
-        if (p) s += `<text class="t-peer" x="${x}" y="${y + 13}">Peers ${f1(r.peer)} · n=${r.n}</text>`;
+        s += `<text class="t-val" x="${x}" y="${p ? y - 3 : y + 4}">L${lvl(r.you)} (${f1(r.you)})</text>`;
+        if (p) s += `<text class="t-peer" x="${x}" y="${y + 13}">Peers ${f1(r.peer)}, n=${r.n}</text>`;
       }
     });
     return s + '</svg>';
   }
 
   /* V4: where peers would invest next. Each peer split 100 points across improvement themes; a bar is the
-     average share, on one fixed 0-25 scale for every card, drawn thin and quiet so it reads as context, not a score.
+     average share, drawn on the full 0 to 100 scale so a bar's length is its share of the 100 points (the label says
+     "of 100"), thin and quiet so it reads as context, not a score. The page shows the basis line once.
      HTML rather than SVG, so the text stays at reading size when the card narrows. */
-  function priorityBars({ items, max = 25 }) {
+  function priorityBars({ items, max = 100 }) {
     const n = items.length && items[0].n;
     return '<div class="vz-prio">' + items.map(it =>
       `<div class="vz-prio-row"><span>${esc(it.label)}</span><span class="vz-prio-val">${Math.round(it.points)} of 100</span>` +
