@@ -96,6 +96,9 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 .methodology{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:26px}
 .results-footer{display:flex;justify-content:space-between;margin-top:30px;font-size:13px;color:var(--ink-2)}
 .sentnote{font-size:13px;color:var(--ink-2);margin-top:10px}
+.peer{font-size:15px;color:var(--ink-2);margin-top:10px;max-width:780px}
+.dc-peer{font-size:14px;color:var(--ink-2);margin-top:8px}
+.dc-peer b,.peer b{color:var(--ifs-dark-purple)}
 
 /* states: keyboard focus, press, selection, reduced motion */
 :focus-visible{outline:3px solid var(--ifs-purple);outline-offset:2px}
@@ -236,6 +239,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
       <h1 id="rOverall"></h1>
       <div class="level-name" id="rLevelName"></div>
       <p id="rLevelDesc"></p>
+      <p class="peer" id="rPeer" hidden></p>
     </div>
     <div class="results-grid">
       <div class="chart-card">
@@ -253,9 +257,10 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
       <button class="ifs-btn" onclick="window.print()">Save as PDF</button>
     </div>
     <div class="methodology" id="methodology"></div>
+    <p class="methodology" id="peerNote" hidden></p>
     <div class="results-footer">
       <div>IFS Copperleaf readiness assessment</div>
-      <div id="ver">v2.9</div>
+      <div id="ver">v2.10</div>
     </div>
   </div>
 </section>
@@ -265,7 +270,35 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 let CAPTURE_DISABLED=false;
 /* Netlify deploy previews (host has "--") never post to the production form; their record function keeps a separate store */
 const PREVIEW = location.hostname.includes('--');
-const APP_VERSION='v2.9';
+/* peer figures: benchmarks.json, built from the private benchmark folder in the Hub repo (benchmarks/build-public.js).
+   Results show without them if it does not load. shortcut: fetched once at page load, long before results are reached. */
+let BENCH = null;
+fetch('/benchmarks.json').then(r => r.ok ? r.json() : null).then(j => { BENCH = j; }).catch(() => {});
+function peerText(b) { return 'Peers: level ' + b.level + ' (' + b.mean.toFixed(1) + ', ' + b.n + ' organizations)' + (b.caveat ? '. ' + b.caveat : ''); }
+function addPeer(card, key) {
+  const b = BENCH && BENCH.areas[key], pr = BENCH && BENCH.priorities[key];
+  if (b) { const p = document.createElement('p'); p.className = 'dc-peer'; p.textContent = peerText(b); card.appendChild(p); }
+  if (pr) {
+    const p = document.createElement('p'), l = document.createElement('b');
+    p.className = 'dc-peer'; l.textContent = 'What peers are prioritizing next: ';
+    p.append(l, pr.map(x => x.label + ' (' + Math.round(x.points) + ' of 100 points)').join('; '));
+    card.appendChild(p);
+  }
+}
+function showPeers(overallKey) {
+  if (!BENCH) return;
+  const ob = BENCH.areas[overallKey], rp = document.getElementById('rPeer'), note = document.getElementById('peerNote');
+  if (ob) {
+    const b = document.createElement('b');
+    b.textContent = 'Peers: level ' + ob.level + ' (' + ob.mean.toFixed(1) + ', ' + ob.n + ' organizations).';
+    rp.replaceChildren(b, ob.caveat ? ' ' + ob.caveat : '');
+    rp.hidden = false;
+  }
+  note.textContent = 'Peer figures: ' + BENCH.source.label + '. ' + BENCH.source.note;
+  note.hidden = false;
+}
+
+const APP_VERSION='v2.10';
 
 /* =========================================================
    Sector definitions
@@ -766,12 +799,14 @@ function buildResults() {
       '<p><b>' + headWord + ':</b> <span class="dc-next"></span></p>';
     card.querySelector('h3').textContent = s.domain.name;
     card.querySelector('.dc-next').textContent = next;
+    addPeer(card, 'aip.' + s.domain.key);
     cards.appendChild(card);
   });
 
   document.getElementById('methodology').textContent =
     'Methodology. This assessment blends the Institute of Asset Management / GFMAM asset management maturity scale with ISO 55000 principles and value-based investment planning concepts; level 3 corresponds to ISO 55001 conformance. Sector framing draws on ' + sector.method + '. It is an indicative readiness screen based on self-reported behaviors, not an accredited ISO 55001 gap assessment, and results should be read as a starting point for discussion rather than a formal audit finding.';
 
+  showPeers('aip._overall');
   submitResults(scores, overall);
 }
 

@@ -59,6 +59,9 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 .results-cta p{font-size:15px;line-height:1.6;color:var(--ifs-grey-4);flex:1;min-width:260px}
 .methodology{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:26px}
 .results-footer{display:flex;justify-content:space-between;margin-top:30px;font-size:13px;color:var(--ink-2)}
+.peer{font-size:15px;color:var(--ink-2);margin-top:10px;max-width:780px}
+.dc-peer{font-size:14px;color:var(--ink-2);margin-top:8px}
+.dc-peer b,.peer b{color:var(--ifs-dark-purple)}
 .domains-head{font-size:16px;font-weight:600;color:var(--ifs-dark-purple);margin:28px 0 12px}
 
 /* states: keyboard focus, press, selection, reduced motion */
@@ -137,6 +140,7 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
       <h1 id="rOverall"></h1>
       <div class="level-name" id="rLevelName"></div>
       <p id="rLevelDesc"></p>
+      <p class="peer" id="rPeer" hidden></p>
     </div>
     <h2 class="domains-head">Readiness by data domain</h2>
     <div id="domainCards"></div>
@@ -145,9 +149,10 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
       <button class="ifs-btn" onclick="window.print()">Save as PDF</button>
     </div>
     <p class="methodology">Methodology. This screen extends the AIP readiness assessment into the data domain, anchored to ISO 55013 guidance on the management of data assets in support of ISO 55001. It is an indicative self-assessment based on self-reported behaviours, not a data audit, and results should be read as a starting point for discussion.</p>
+    <p class="methodology" id="peerNote" hidden></p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.5</div>
+      <div id="ver">d1.6</div>
     </div>
   </div>
 </section>
@@ -157,7 +162,35 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 let CAPTURE_DISABLED = false;
 /* Netlify deploy previews (host has "--") never post to the production form; their record function keeps a separate store */
 const PREVIEW = location.hostname.includes('--');
-const DAPP_VERSION = 'd1.5';
+/* peer figures: benchmarks.json, built from the private benchmark folder in the Hub repo (benchmarks/build-public.js).
+   Results show without them if it does not load. shortcut: fetched once at page load, long before results are reached. */
+let BENCH = null;
+fetch('/benchmarks.json').then(r => r.ok ? r.json() : null).then(j => { BENCH = j; }).catch(() => {});
+function peerText(b) { return 'Peers: level ' + b.level + ' (' + b.mean.toFixed(1) + ', ' + b.n + ' organizations)' + (b.caveat ? '. ' + b.caveat : ''); }
+function addPeer(card, key) {
+  const b = BENCH && BENCH.areas[key], pr = BENCH && BENCH.priorities[key];
+  if (b) { const p = document.createElement('p'); p.className = 'dc-peer'; p.textContent = peerText(b); card.appendChild(p); }
+  if (pr) {
+    const p = document.createElement('p'), l = document.createElement('b');
+    p.className = 'dc-peer'; l.textContent = 'What peers are prioritising next: ';
+    p.append(l, pr.map(x => x.label + ' (' + Math.round(x.points) + ' of 100 points)').join('; '));
+    card.appendChild(p);
+  }
+}
+function showPeers(overallKey) {
+  if (!BENCH) return;
+  const ob = BENCH.areas[overallKey], rp = document.getElementById('rPeer'), note = document.getElementById('peerNote');
+  if (ob) {
+    const b = document.createElement('b');
+    b.textContent = 'Peers: level ' + ob.level + ' (' + ob.mean.toFixed(1) + ', ' + ob.n + ' organizations).';
+    rp.replaceChildren(b, ob.caveat ? ' ' + ob.caveat : '');
+    rp.hidden = false;
+  }
+  note.textContent = 'Peer figures: ' + BENCH.source.label + '. ' + BENCH.source.note;
+  note.hidden = false;
+}
+
+const DAPP_VERSION = 'd1.6';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
@@ -386,8 +419,10 @@ function buildResults() {
       '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + '</div></div>' +
       '<div class="dc-track"><div class="dc-fill" style="width:' + (s.avg / 5 * 100) + '%"></div></div>';
     card.querySelector('h3').textContent = s.domain.name;
+    addPeer(card, 'data.' + s.domain.key);
     cards.appendChild(card);
   });
+  showPeers('data._overall');
   submitResults(scores, overall);
 }
 

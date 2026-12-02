@@ -33,6 +33,13 @@ private repo with its own CLAUDE.md.
   the functions folder.
 - Environment variable (Netlify site settings, never in code): `TEAM_KEY`, the same value as on
   the Hub site. Without it `lookup` and logo uploads return 401.
+- `benchmarks.json` — the **public** peer figures shown on both results pages and in the Hub
+  (since v2.10 / d1.6). Generated, never hand-edited: the source data and the converter live in
+  the private Hub repo (`benchmarks/`, run `node build-public.js <path to this file>`). It holds
+  only figures that pass the display rules (n ≥ 8, confidence high or medium) and priorities from
+  medium or high mappings; nothing with an organization name. The source is named to clients
+  neutrally ("IFS Copperleaf peer survey, 2026"). The overall AIP figure is a self-placement and
+  always carries its caveat. `_headers` lets the Hub (another site) read this one file.
 - **Deploy previews** (any host containing `--`, e.g. `deploy-preview-N--aip-readiness.netlify.app`)
   never touch production data: the pages skip the Netlify Forms post (`PREVIEW`), and `record`,
   `lookup` and `logo` use `submissions-preview` and `logos-preview` instead of the live stores, so a
