@@ -40,6 +40,21 @@ private repo with its own CLAUDE.md.
   medium or high mappings; nothing with an organization name. The source is named to clients
   neutrally ("IFS Copperleaf peer survey, 2026"). The overall AIP figure is a self-placement and
   always carries its caveat. `_headers` lets the Hub (another site) read this one file.
+- `viz.js` — **the results charts** (since v2.11 / d1.7), shared with the Hub, which loads it from
+  this site so both draw identically. Pure functions returning SVG: `overallStrip` (V1, you vs
+  peer overall on the 1 to 5 scale; a self-placed peer figure is a dashed diamond with a bracket
+  back to `areas_mean`), `levelRows` (V2/V5 dot plot per area, `compact` for the card strip,
+  `stacked` below 520px), `priorityBars` (V4, points of 100 on a fixed 0 to 25 scale),
+  `valuesTable` (the text alternative), `legend`, `cardParts`. Colours come from the page tokens
+  through `.vz` classes it injects; no literals in the drawing code. It draws peer marks only when
+  `benchmarks.json` has `meta.viz_contract` equal to its `VERSION`; bump both together when the
+  file shape changes. If `viz.js` or `benchmarks.json` fails to load, results still render with
+  the text levels and pathways, and no peer claim is made. The radar is retired.
+- **PDF** ("Save as PDF" is the browser's print): page 1 is the summary (print-only header with
+  client, assessment and version, completed and printed dates; the overall strip; the area
+  chart), then the area cards two per row, then methodology. The running footer and "N of M" page
+  numbers live in `@page` margin boxes (`--pdf-foot` is set by `printMeta()`), so they never
+  overlap content. Checked on Letter and A4 by printing with headless Edge.
 - **Deploy previews** (any host containing `--`, e.g. `deploy-preview-N--aip-readiness.netlify.app`)
   never touch production data: the pages skip the Netlify Forms post (`PREVIEW`), and `record`,
   `lookup` and `logo` use `submissions-preview` and `logos-preview` instead of the live stores, so a

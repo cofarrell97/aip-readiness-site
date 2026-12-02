@@ -62,6 +62,17 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 .peer{font-size:15px;color:var(--ink-2);margin-top:10px;max-width:780px}
 .dc-peer{font-size:14px;color:var(--ink-2);margin-top:8px}
 .dc-peer b,.peer b{color:var(--ifs-dark-purple)}
+.viz-figure{margin:30px 0 0}
+.viz-figure h2{font-size:16px;color:var(--ifs-dark-purple);margin-bottom:12px;font-weight:600}
+.vz-overall{margin:16px 0 0;max-width:640px}
+.vz-foot{font-size:13px;color:var(--ink-2);margin-top:6px}
+.vz-tablewrap{margin-top:10px}
+.vz-tablewrap summary{cursor:pointer;color:var(--ifs-purple);font-weight:600;font-size:14px}
+.domain-list{margin-top:30px}
+.dc-viz{margin:2px 0 4px}
+.dc-sub{font-size:13px;font-weight:600;color:var(--ifs-dark-purple);margin:14px 0 6px}
+.print-head{display:none}
+.chart-card{background:var(--paper);border:1px solid var(--ifs-grey-3);border-radius:12px;padding:22px}
 .domains-head{font-size:16px;font-weight:600;color:var(--ifs-dark-purple);margin:28px 0 12px}
 
 /* states: keyboard focus, press, selection, reduced motion */
@@ -73,7 +84,25 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 ::selection{background:var(--ifs-lilac);color:var(--ifs-midnight)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{
- @page{margin:14mm}
+ @page{margin:14mm 14mm 18mm;@bottom-left{content:var(--pdf-foot);font-family:var(--ifs-font);font-size:8.5px;color:var(--ink-2)}@bottom-right{content:counter(page) " of " counter(pages);font-family:var(--ifs-font);font-size:8.5px;color:var(--ink-2)}}
+ .print-head{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;border-bottom:2px solid var(--ifs-purple);padding-bottom:6px;margin-bottom:10px;font-size:10px;color:var(--ink-2)}
+ .print-head span:first-child{font-size:13px;font-weight:600;color:var(--ifs-dark-purple)}
+ .print-head span:nth-child(2){font-size:13px;font-weight:600;color:var(--ink)}
+ .print-head span:empty{display:none}
+ .results-footer{display:none}
+ .results-hero .eyebrow{display:none}
+ .vz-overall{max-width:100%}
+ .viz-figure{margin-top:8px;break-inside:avoid;page-break-inside:avoid}
+ .viz-figure h2{font-size:13px;margin-bottom:6px}
+ .vz-foot,.vz-legend{font-size:9px}
+ .peer{font-size:11px;line-height:1.45;margin-top:6px}
+ .domain-list{break-before:page;margin-top:0}
+ #domainCards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+ #domainCards .domain-card{margin:0}
+ .dc-peer{font-size:11px;line-height:1.45;margin-top:4px}
+ .dc-sub{font-size:10px;margin:8px 0 3px}
+ .domain-card p{font-size:11px;line-height:1.45}
+ .domains-head{font-size:13px;margin:0 0 6px}
  .progress-wrap,.results-cta,.noprint{display:none!important}
  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .results-shell{padding:0;max-width:100%}
@@ -135,15 +164,26 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
 <!-- ============ RESULTS ============ -->
 <section class="screen" id="screen-results">
   <div class="results-shell">
+    <div class="print-head" id="printHead"></div>
     <div class="results-hero">
       <div class="eyebrow">Your data readiness result</div>
       <h1 id="rOverall"></h1>
       <div class="level-name" id="rLevelName"></div>
       <p id="rLevelDesc"></p>
+      <div class="vz-overall" id="rStrip"></div>
       <p class="peer" id="rPeer" hidden></p>
     </div>
-    <h2 class="domains-head">Readiness by data domain</h2>
+    <figure class="chart-card viz-figure" id="areaChart" hidden>
+      <h2>Readiness by data domain</h2>
+      <div id="areaViz"></div>
+      <div id="areaLegend"></div>
+      <p class="vz-foot" id="areaFoot" hidden>Peers answered a different questionnaire, mapped to these areas.</p>
+      <details class="vz-tablewrap"><summary>Show values as a table</summary><div id="areaTable"></div></details>
+    </figure>
+    <div class="domain-list">
+    <h2 class="domains-head">Your data domains</h2>
     <div id="domainCards"></div>
+    </div>
     <div class="results-cta noprint">
       <p>Your IFS Copperleaf contact will bring these results together with your readiness assessment, so the next session reflects where your organisation actually is.</p>
       <button class="ifs-btn" onclick="window.print()">Save as PDF</button>
@@ -152,45 +192,76 @@ body{font-family:var(--ifs-font);background:var(--paper);color:var(--ink);min-he
     <p class="methodology" id="peerNote" hidden></p>
     <div class="results-footer">
       <div>IFS Copperleaf data readiness assessment</div>
-      <div id="ver">d1.6</div>
+      <div id="ver">d1.7</div>
     </div>
   </div>
 </section>
 
+<script src="/viz.js"></script>
 <script>
 'use strict';
 let CAPTURE_DISABLED = false;
 /* Netlify deploy previews (host has "--") never post to the production form; their record function keeps a separate store */
 const PREVIEW = location.hostname.includes('--');
-/* peer figures: benchmarks.json, built from the private benchmark folder in the Hub repo (benchmarks/build-public.js).
-   Results show without them if it does not load. shortcut: fetched once at page load, long before results are reached. */
+/* Peer figures: benchmarks.json, built from the private benchmark folder in the Hub repo (benchmarks/build-public.js).
+   Charts: /viz.js, shared with the Hub. Both are enhancements: without them the text levels and pathways still render,
+   and no peer claim is made. shortcut: fetched once at page load, long before results are reached. */
 let BENCH = null;
 fetch('/benchmarks.json').then(r => r.ok ? r.json() : null).then(j => { BENCH = j; }).catch(() => {});
-function peerText(b) { return 'Peers: level ' + b.level + ' (' + b.mean.toFixed(1) + ', ' + b.n + ' organizations)' + (b.caveat ? '. ' + b.caveat : ''); }
-function addPeer(card, key) {
-  const b = BENCH && BENCH.areas[key], pr = BENCH && BENCH.priorities[key];
-  if (b) { const p = document.createElement('p'); p.className = 'dc-peer'; p.textContent = peerText(b); card.appendChild(p); }
-  if (pr) {
-    const p = document.createElement('p'), l = document.createElement('b');
-    p.className = 'dc-peer'; l.textContent = 'What peers are prioritising next: ';
-    p.append(l, pr.map(x => x.label + ' (' + Math.round(x.points) + ' of 100 points)').join('; '));
-    card.appendChild(p);
-  }
-}
-function showPeers(overallKey) {
-  if (!BENCH) return;
-  const ob = BENCH.areas[overallKey], rp = document.getElementById('rPeer'), note = document.getElementById('peerNote');
+const vzOn = () => typeof VZ !== 'undefined';
+const benchOk = () => vzOn() && VZ.usable(BENCH) ? BENCH : null;   // peer claims only from a file this viz.js understands
+/* V1 overall strip and its sentence, V2/V5 area chart, the source note */
+function renderViz(you, rows, title, areaTitle) {
+  if (!vzOn()) return;
+  const b = benchOk(), ob = b && b.areas['data._overall'];
+  const t = title + (ob ? ' against peers' : '');
+  document.getElementById('rStrip').innerHTML = VZ.overallStrip({ you, peer: ob || null, title: t, names: true }) + VZ.overallStrip({ you, peer: ob || null, title: t, names: false, width: 340 });
   if (ob) {
-    const b = document.createElement('b');
-    b.textContent = 'Peers: level ' + ob.level + ' (' + ob.mean.toFixed(1) + ', ' + ob.n + ' organizations).';
-    rp.replaceChildren(b, ob.caveat ? ' ' + ob.caveat : '');
+    const lead = document.createElement('b'), rp = document.getElementById('rPeer');
+    lead.textContent = 'You ' + VZ.f1(you) + '.';
+    rp.replaceChildren(lead, ' ' + VZ.overallText(ob));
     rp.hidden = false;
   }
-  note.textContent = 'Peer figures: ' + BENCH.source.label + '. ' + BENCH.source.note;
-  note.hidden = false;
+  document.getElementById('areaViz').innerHTML = VZ.levelRows({ rows, bench: !!b, title: areaTitle }) + VZ.levelRows({ rows, mode: 'stacked', width: 340, bench: !!b, title: areaTitle });
+  const anyPeer = rows.some(x => x.peer != null);   // legend and footnote claim only what this chart shows
+  document.getElementById('areaLegend').innerHTML = VZ.legend({ peers: anyPeer, none: !!b });
+  document.getElementById('areaFoot').hidden = !anyPeer;
+  document.getElementById('areaTable').innerHTML = VZ.valuesTable(rows, !!b);
+  document.getElementById('areaChart').hidden = false;
+  if (b) {
+    const note = document.getElementById('peerNote');
+    note.textContent = 'Peer figures: ' + b.source.label + '. ' + b.source.note;
+    note.hidden = false;
+  }
+}
+/* V3/V4 in one area card: strip and peer caption go under the header, priorities at the end. Without viz.js, the old bar. */
+function cardViz(card, row, avg) {
+  const head = card.querySelector('.dc-head');
+  if (!vzOn()) { head.insertAdjacentHTML('afterend', '<div class="dc-track"><div class="dc-fill" style="width:' + (avg / 5 * 100) + '%"></div></div>'); return; }
+  const b = benchOk();
+  const parts = VZ.cardParts({ row, peer: b && b.areas['data.' + row.key], prio: b && b.priorities['data.' + row.key], bench: !!b });
+  let after = head;
+  const viz = document.createElement('div'); viz.className = 'dc-viz'; viz.innerHTML = parts.strip; after.after(viz); after = viz;
+  if (parts.caption) { const c = document.createElement('p'); c.className = 'dc-peer'; c.textContent = parts.caption; after.after(c); }
+  if (parts.prio) {
+    const h = document.createElement('p'); h.className = 'dc-sub'; h.textContent = 'What peers want next';
+    const p = document.createElement('div'); p.className = 'dc-prio'; p.innerHTML = parts.prio;
+    card.append(h, p);
+  }
+}
+/* PDF only: header block on page 1 and a running footer (shown by the print styles) */
+function printMeta(assessment, org, completed) {
+  const today = new Date().toISOString().slice(0, 10);
+  const span = t => { const e = document.createElement('span'); e.textContent = t; return e; };
+  const head = document.getElementById('printHead');
+  head.replaceChildren(span('IFS Copperleaf'), span(org || ''), span(assessment), span(completed ? 'Completed ' + completed : ''), span('Printed ' + today));
+  /* the running footer lives in the page margin (see @page), so it never overlaps content */
+  const gap = String.fromCharCode(0x2003, 0x2003);
+  document.documentElement.style.setProperty('--pdf-foot', JSON.stringify(['IFS Copperleaf ' + assessment, org, today, 'Confidential'].filter(Boolean).join(gap)));
 }
 
-const DAPP_VERSION = 'd1.6';
+
+const DAPP_VERSION = 'd1.7';
 
 const LEVELS = [
   { n: 1, name: 'Ad hoc' },
@@ -410,19 +481,20 @@ function buildResults() {
   document.getElementById('rOverall').textContent = 'Level ' + overall + ' of 5';
   document.getElementById('rLevelName').textContent = LEVELS[overall - 1].name + ' (data readiness)';
   document.getElementById('rLevelDesc').textContent = DIMPLICATION[overall];
+  renderViz(overallAvg, scores.map(s => ({ key: s.domain.key, label: s.domain.name, you: s.avg, peer: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).mean ?? null, n: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).n })),
+    'Overall data readiness', 'Level by data domain');
+  printMeta('data readiness assessment ' + DAPP_VERSION, (new URLSearchParams(location.search).get('c') || '').slice(0, 60), '');
   const cards = document.getElementById('domainCards');
   cards.innerHTML = '';
   scores.forEach(s => {
     const card = document.createElement('div');
     card.className = 'domain-card';
     card.innerHTML =
-      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + '</div></div>' +
-      '<div class="dc-track"><div class="dc-fill" style="width:' + (s.avg / 5 * 100) + '%"></div></div>';
+      '<div class="dc-head"><h3></h3><div class="dc-level">Level ' + s.level + ' · ' + (Math.round(s.avg * 10) / 10).toFixed(1) + '</div></div>';
     card.querySelector('h3').textContent = s.domain.name;
-    addPeer(card, 'data.' + s.domain.key);
+    cardViz(card, { key: s.domain.key, label: s.domain.name, you: s.avg, peer: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).mean ?? null, n: (benchOk() && benchOk().areas['data.' + s.domain.key] || {}).n }, s.avg);
     cards.appendChild(card);
   });
-  showPeers('data._overall');
   submitResults(scores, overall);
 }
 
