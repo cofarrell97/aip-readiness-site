@@ -12,7 +12,14 @@
       "mean": 2.9,
       "level": 3,
       "n": 12,
-      "confidence": "high"
+      "confidence": "high",
+      "dist": [
+        2,
+        1,
+        5,
+        4,
+        0
+      ]
     },
     "aip.risk_quant": {
       "mean": 3.2,
@@ -31,7 +38,14 @@
       "mean": 2.9,
       "level": 3,
       "n": 12,
-      "confidence": "high"
+      "confidence": "high",
+      "dist": [
+        0,
+        4,
+        5,
+        3,
+        0
+      ]
     },
     "aip._overall": {
       "mean": 3.6,
